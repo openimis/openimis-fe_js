@@ -24,7 +24,7 @@
     },
     {
       "name": "IndividualModule",
-      "npm": "@openimis/fe-individual@~1.4.0"
+      "npm": "@openimis/fe-individual@~1.4.1"
     },
     {
       "name": "SocialProtectionModule",
