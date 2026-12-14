@@ -67,6 +67,14 @@ function localModules() {
   });
 }
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+// Files under <module root>/node_modules/; the assembly's own deps stay external.
+function moduleDepsInline(root) {
+  if (root === ASSEMBLY_ROOT) return [];
+  return [new RegExp(`^${escapeRegExp(path.join(root, "node_modules") + path.sep)}`)];
+}
+
 const projectDefaults = {
   environment: "jsdom",
   setupFiles: [SETUP_FILE],
@@ -86,6 +94,11 @@ const project = ({ name, root }) => ({
   test: {
     ...projectDefaults,
     name,
+    // A module's own dependencies sit in its node_modules and may import peers
+    // (react, react-dom) that only the assembly holds. Externalised, Node
+    // resolves those peers from the module tree and fails; inlined, Vite
+    // applies the assembly's alias/dedupe so they share its single copy.
+    server: { deps: { inline: moduleDepsInline(root) } },
     root: ASSEMBLY_ROOT,
     include: [`${path.relative(ASSEMBLY_ROOT, root) || "."}/src/**/*.test.{js,jsx}`],
   },
